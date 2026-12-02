@@ -1,4 +1,6 @@
-###python
+"""Carlos Andres Diaz Vargas
+Curso Porgramacion 213023 – Fase 5
+Grupo 544"""
 """
 Juego: ____
 Curso: Programación ____ – Fase ____
@@ -25,7 +27,7 @@ class DatoNumericoError(CazaError):
     """Excepción para errores de tipo de dato numérico."""
     pass
 
-class ContraseñaInvalidaError(CazaError):
+class ContrasenaInvalidaError(CazaError):
     """Excepción para errores de contraseña inválida."""
     pass
 
@@ -50,7 +52,7 @@ class Contrasena:
         self.valor = ""
 
     def generar(self):
-    ###Crea una contraseña aleatoria sin repetidos y con las 4 categorías.
+        """Crea una contraseña aleatoria sin repetidos y con las 4 categorías."""
     # Paso 1: uno de cada categoría
         escogidos = [random.choice(self.MAYUSCULAS), random.choice(self.MINUSCULAS),
                     random.choice(self.DIGITOS), random.choice(self.ESPECIALES)]
@@ -70,9 +72,23 @@ class Contrasena:
         self.valor = "".join(caracteres)
         
 
-    def validar(self, contrasena):
-        """Valida la contraseña según la longitud y probabilidad de fallo."""
-        pass
+    def validar(self):
+        """Revisa las reglas con conjuntos; si alguna falla, lanza ContrasenaInvalidaError."""
+        caracteres = set(self.valor)            # la contraseña como conjunto
+
+        if not caracteres & set(self.MAYUSCULAS):
+            raise ContrasenaInvalidaError("No tiene mayúsculas")
+        if not caracteres & set(self.MINUSCULAS):
+            raise ContrasenaInvalidaError("No tiene minúsculas")
+        if not caracteres & set(self.DIGITOS):
+            raise ContrasenaInvalidaError("No tiene dígitos")
+        if not caracteres & set(self.ESPECIALES):
+            raise ContrasenaInvalidaError("No tiene caracteres especiales")
+        if len(caracteres) != len(self.valor):
+            raise ContrasenaInvalidaError("Tiene caracteres repetidos")
+
+        self.es_valida = True                   # si llegó aquí, pasó todas las reglas
+
 
 # ============================================================
 # 3. ____ ← los premios, con herencia
@@ -86,7 +102,12 @@ class Contrasena:
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
-    for _ in range(5):
-        c = Contrasena(10, 0.05)
-        c.generar()
-        print(c.valor, "| sin repetidos:", len(c.valor) == len(set(c.valor)))
+    pruebas = ["aB3#kLm9", "abc123#x", "aB3#aLm9"]
+    for texto in pruebas:
+        c = Contrasena(8, 0)
+        c.valor = texto                 # la ponemos a mano, solo para probar
+        try:
+            c.validar()
+            print(texto, "→ válida")
+        except ContrasenaInvalidaError as e:
+            print(texto, "→ inválida:", e)
