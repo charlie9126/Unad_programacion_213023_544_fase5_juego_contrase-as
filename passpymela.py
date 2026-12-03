@@ -145,7 +145,20 @@ class CofreMaldito(Cofre):
 # ============================================================
 # 4. ____ ← el director que usa a todos
 # ============================================================
+class JuegoCazador:
+    """Dirige la partida: pide datos, crea contraseñas, entrega cofres y lleva el puntaje."""
 
+    NIVELES = [
+        {"nombre": "Novato", "fallo": 0.05, "extra": 0, "multiplicador": 1, "pesos": [70, 25, 5]},
+        # Cuasi algo ...
+        {"nombre": "Cuasi algo", "fallo": 0.12, "extra": 2, "muliplicador": 2, "pesos": [50, 35, 15]},
+        # No la vas a saber ...
+        {"nombre": "No la vas a saber", "fallo": 0.35, "extra": 4, "muliplicador": 3, "pesos": [30, 45, 25]},
+        # Legendario ...
+        {"nombre": "Legendario", "fallo": 0.70, "extra": 7, "muliplicador": 4, "pesos": [15, 35, 50]}
+    ]
+        
+    
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
@@ -153,7 +166,10 @@ if __name__ == "__main__":
     cofres = [CofreComun(), CofreRaro(), CofreLegendario(), CofreMaldito()]
     for cofre in cofres:
         print(cofre.NOMBRE, "| abrir():", cofre.abrir(), "| abrir(3):", cofre.abrir(3))
-
+        
+    print(JuegoCazador.NIVELES[2]["nombre"])
+    print(JuegoCazador.NIVELES[3]["pesos"])
+    print(len(JuegoCazador.NIVELES))
     try:
         Cofre()
     except TypeError as e:
