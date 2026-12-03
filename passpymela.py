@@ -1,17 +1,15 @@
-"""Carlos Andres Diaz Vargas
-Curso Porgramacion 213023 – Fase 5
-Grupo 544"""
 """
-Juego: ____
-Curso: Programación ____ – Fase ____
-Autor: ____ – Grupo ____
-Descripción: ____ (una frase sobre qué hace el programa)
+passpymela.py - Cazador de Contraseñas
+
+Curso: Programación (213023) - Fase 5
+Autor: Carlos Andrés Díaz Vargas - Grupo 544
+
+Descripción: ____
 """
-import tkinter as tk
-from tkinter import messagebox, ttk
 import random
 import string
 from abc import ABC, abstractmethod
+
 # ============================================================
 # 1. Excepciones
 # ============================================================
@@ -24,7 +22,7 @@ class LongitudInvalidaError(CazadorError):
     """Excepción para errores de longitud de contraseña."""
     pass
 
-class DatoNumericoError(CazadorError):
+class DatoNoNumericoError(CazadorError):
     """Excepción para errores de tipo de dato numérico."""
     pass
 
@@ -41,7 +39,7 @@ class ApuestaInvalidaError(CazadorError):
 # ============================================================
 
 class Contrasena:
-
+    """Contraseña aleatoria que sabe generarse y validarse con las reglas de la guía."""
     ESPECIALES = "¿¡?=)(/¨*+-%&$#!."
     MAYUSCULAS = string.ascii_uppercase
     MINUSCULAS = string.ascii_lowercase
@@ -143,7 +141,7 @@ class CofreMaldito(Cofre):
     def abrir(self, multiplicador=1):
         """Devuelve los puntos multiplicados por el nivel."""
         return self.PUNTOS
-    
+    """Siempre devuelve -20, ignora el multiplicador."""  
 # ============================================================
 # 4. ____ ← el director que usa a todos
 # ============================================================
