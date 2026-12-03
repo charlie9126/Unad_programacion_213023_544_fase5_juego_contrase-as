@@ -16,23 +16,23 @@ from abc import ABC, abstractmethod
 # 1. Excepciones
 # ============================================================
 
-class CazaError(Exception):
+class CazadorError(Exception):
     """Excepción Madre base para errores en el juego."""
     pass
 
-class LongitudInvalidaError(CazaError):
+class LongitudInvalidaError(CazadorError):
     """Excepción para errores de longitud de contraseña."""
     pass
 
-class DatoNumericoError(CazaError):
+class DatoNumericoError(CazadorError):
     """Excepción para errores de tipo de dato numérico."""
     pass
 
-class ContrasenaInvalidaError(CazaError):
+class ContrasenaInvalidaError(CazadorError):
     """Excepción para errores de contraseña inválida."""
     pass
 
-class ApuestaInvalidaError(CazaError):
+class ApuestaInvalidaError(CazadorError):
     """Excepción para errores de apuesta inválida."""
     pass
 
@@ -51,6 +51,7 @@ class Contrasena:
         self.longitud = longitud
         self.prob_fallo = prob_fallo
         self.valor = ""
+        self.es_valida = False
 
     def generar(self):
         """Crea una contraseña aleatoria sin repetidos y con las 4 categorías."""
