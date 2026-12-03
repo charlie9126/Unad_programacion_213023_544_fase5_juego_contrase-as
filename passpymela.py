@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 import random
 import string
+from abc import ABC, abstractmethod
 # ============================================================
 # 1. Excepciones
 # ============================================================
@@ -96,9 +97,52 @@ class Contrasena:
 
 
 # ============================================================
-# 3. ____ ← los premios, con herencia
+# 3. Cofre ← los premios, con herencia
 # ============================================================
+class Cofre(ABC):
+    """Premio que, al abrirse, da o quita puntos según su tipo (clase abstracta)."""
 
+    NOMBRE = ""        # cada hijo pone el suyo
+    PUNTOS = 0         # cada hijo pone los suyos
+
+    @abstractmethod
+    def abrir(self, multiplicador=1):
+        """Devuelve los puntos del cofre. Cada tipo lo responde a su manera."""
+        pass
+class CofreComun(Cofre):
+    """Cofre común: +10 puntos, se multiplica según el nivel."""
+    NOMBRE = "Común"
+    PUNTOS = 10
+
+    def abrir(self, multiplicador=1):
+        """Devuelve los puntos multiplicados por el nivel."""
+        return self.PUNTOS * multiplicador
+class CofreRaro(Cofre):
+    """Cofre raro: +25 puntos, se multiplica según el nivel."""
+    NOMBRE = "Raro"
+    PUNTOS = 25
+
+
+    def abrir(self, multiplicador=1):
+        """Devuelve los puntos multiplicados por el nivel."""
+        return self.PUNTOS * multiplicador
+class CofreLegendario(Cofre):
+    """Cofre legendario: +50 puntos, se multiplica según el nivel."""
+    NOMBRE = "Legendario"
+    PUNTOS = 50
+
+    def abrir(self, multiplicador=1):
+        """Devuelve los puntos multiplicados por el nivel."""
+        return self.PUNTOS * multiplicador
+class CofreMaldito(Cofre):
+    """El Cofre Maldito: -20 puntos, Sin importar el nivel."""
+    NOMBRE = "Maldito"
+    PUNTOS = -20
+
+    def abrir(self, multiplicador=1):
+        """Devuelve los puntos multiplicados por el nivel."""
+        return self.PUNTOS
+    
 # ============================================================
 # 4. ____ ← el director que usa a todos
 # ============================================================
@@ -107,14 +151,11 @@ class Contrasena:
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
-    invalidas = 0
-    for _ in range(20):
-        c = Contrasena(10, 0.5)
-        c.generar()
-        try:
-            c.validar()
-            print(c.valor, "→ válida")
-        except ContrasenaInvalidaError as e:
-            invalidas += 1
-            print(c.valor, "→ inválida:", e)
-    print(f"Inválidas: {invalidas} de 20 (se esperaban unas 10)")
+    cofres = [CofreComun(), CofreRaro(), CofreLegendario(), CofreMaldito()]
+    for cofre in cofres:
+        print(cofre.NOMBRE, "| abrir():", cofre.abrir(), "| abrir(3):", cofre.abrir(3))
+
+    try:
+        Cofre()
+    except TypeError as e:
+        print("No se puede crear un cofre sin tipo:", e)
