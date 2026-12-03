@@ -70,6 +70,11 @@ class Contrasena:
 
     # Paso 5: guardar como texto
         self.valor = "".join(caracteres)
+
+        # Paso 6: con probabilidad prob_fallo, dañar la contraseña a propósito
+        if random.random() < self.prob_fallo:
+        # copiar el primer carácter en la última posición → crea un repetido
+            self.valor = self.valor[:-1] + self.valor[0]
         
 
     def validar(self):
@@ -102,12 +107,14 @@ class Contrasena:
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
-    pruebas = ["aB3#kLm9", "abc123#x", "aB3#aLm9"]
-    for texto in pruebas:
-        c = Contrasena(8, 0)
-        c.valor = texto                 # la ponemos a mano, solo para probar
+    invalidas = 0
+    for _ in range(20):
+        c = Contrasena(10, 0.5)
+        c.generar()
         try:
             c.validar()
-            print(texto, "→ válida")
+            print(c.valor, "→ válida")
         except ContrasenaInvalidaError as e:
-            print(texto, "→ inválida:", e)
+            invalidas += 1
+            print(c.valor, "→ inválida:", e)
+    print(f"Inválidas: {invalidas} de 20 (se esperaban unas 10)")
