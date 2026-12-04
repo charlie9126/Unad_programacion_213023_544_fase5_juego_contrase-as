@@ -158,7 +158,33 @@ class JuegoCazador:
         {"nombre": "Legendario", "fallo": 0.70, "extra": 7, "muliplicador": 4, "pesos": [15, 35, 50]}
     ]
         
-    
+    def __init__(self):
+         self.puntaje = 0          # arranca sin puntos
+         self.nivel = 0            # posición 0 de NIVELES = Novato
+         self.racha = 0            # no lleva válidas seguidas
+         self.longitud_base = 8    # el mínimo, hasta que el jugador escoja
+         self.apuesta = 0          # no ha apostado nada
+
+    def pedir_longitud(self):
+        """Pide la longitud base al jugador y la valida; repite hasta que sea correcta."""
+        while True:
+            texto = input("Longitud base de la contraseña (8 a 72, Enter = 8): ").strip()
+            try:
+                if texto == "":
+                    longitud = 8
+                else:
+                    try:
+                        longitud = int(texto)
+                    except ValueError:
+                        raise DatoNoNumericoError("Debes escribir un número entero") from None
+                if longitud < 8 or longitud > 72:
+                    raise LongitudInvalidaError("La longitud debe estar entre 8 y 72")
+            except CazadorError as error:
+                print(f"⚠ {error}. Intenta de nuevo.")
+            else:
+                self.longitud_base = longitud
+                print(f"✔ Longitud base: {self.longitud_base}")
+                break
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
@@ -167,9 +193,9 @@ if __name__ == "__main__":
     for cofre in cofres:
         print(cofre.NOMBRE, "| abrir():", cofre.abrir(), "| abrir(3):", cofre.abrir(3))
         
-    print(JuegoCazador.NIVELES[2]["nombre"])
-    print(JuegoCazador.NIVELES[3]["pesos"])
-    print(len(JuegoCazador.NIVELES))
+    juego = JuegoCazador()
+    juego.pedir_longitud()
+    
     try:
         Cofre()
     except TypeError as e:
