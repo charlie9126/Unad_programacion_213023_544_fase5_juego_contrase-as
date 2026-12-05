@@ -185,9 +185,34 @@ class JuegoCazador:
                 self.longitud_base = longitud
                 print(f"✔ Longitud base: {self.longitud_base}")
                 break
+
+    def mostrar_bienvenida(self):
+        """Explica al jugador de qué trata el juego antes de empezar."""
+        print("=" * 60)
+        print("            🔐 CAZADOR DE CONTRASEÑAS 🔐")
+        print("=" * 60)
+        print("El programa genera contraseñas al azar y revisa si cumplen")
+        print("las reglas de seguridad: mayúscula, minúscula, número,")
+        print("carácter especial y ningún carácter repetido.")
+        print()
+        print("✔ Si la contraseña es válida, abres un cofre con premio.")
+        print("✘ Si es inválida, te toca el Cofre Maldito y pierdes puntos.")
+        print()
+        print("Cofres: Común +10 | Raro +25 | Legendario +50 | Maldito -20")
+        print()
+        print("Niveles: Novato → Cuasi algo → No la vas a saber → Legendario")
+        print("• Con 2 contraseñas válidas seguidas subes de nivel.")
+        print("• En cada nivel la contraseña es más larga, el generador falla más")
+        print("  y los premios se multiplican.")
+        print("• Si logras 2 válidas seguidas en Legendario, ¡ganas el juego!")
+        print()
+        print("Tú eliges la longitud, apuestas cuántos niveles vas a pasar")
+        print("y decides después de cada ronda si sigues jugando.")
+        print("=" * 60)
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
     juego = JuegoCazador()
-    juego.pedir_longitud()
+    juego.mostrar_bienvenida()   # ← primero
+    juego.pedir_longitud()       # ← después
