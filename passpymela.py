@@ -230,7 +230,32 @@ class JuegoCazador:
                 self.apuesta = apuesta
                 print(f"✔ Apuesta: {self.apuesta} niveles")
                 break
+    def jugar_ronda(self):
+        """Juega una ronda: genera y valida una contraseña y abre el cofre que corresponde."""
+        nivel = self.NIVELES[self.nivel]                      # el diccionario del nivel actual
+        longitud = self.longitud_base + nivel["extra"]          # la longitud base + extra del nivel
+        contrasena = Contrasena(longitud, nivel["fallo"])     # composición: el juego crea la contraseña
+        contrasena.generar()
 
+        print(f"\n--- Nivel: {nivel['nombre']} | Longitud: {longitud} ---")
+        print(f"Contraseña generada: {contrasena.valor}")
+
+        try:
+            contrasena.validar()
+        except ContrasenaInvalidaError as error:
+            print(f"✘ Inválida: {error}")
+            cofre = CofreMaldito()
+            puntos = cofre.abrir()
+            self.racha = 0                                # la racha se reinicia
+        else:
+            print("✔ Válida")
+            cofre = random.choices([CofreComun(), CofreRaro(), CofreLegendario()],
+                                   weights=nivel["pesos"])[0]
+            puntos = cofre.abrir(nivel["multiplicador"])              # polimorfismo + sobrecarga simulada
+            self.racha += 1
+
+        self.puntaje += puntos
+        print(f"🎁 Cofre {cofre.NOMBRE}: {puntos:+} puntos | Puntaje total: {self.puntaje}")
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
@@ -238,4 +263,7 @@ if __name__ == "__main__":
     juego = JuegoCazador()
     juego.mostrar_bienvenida()   # ← primero
     juego.pedir_longitud()       # ← después
-    juego.pedir_apuesta()         # ← después
+    juego.pedir_apuesta() 
+
+    for _ in range(5):
+        juego.jugar_ronda()        # ← después
