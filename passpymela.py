@@ -44,6 +44,7 @@ class Contrasena:
     MAYUSCULAS = string.ascii_uppercase
     MINUSCULAS = string.ascii_lowercase
     DIGITOS = string.digits
+    
 
     def __init__(self, longitud, prob_fallo):
         self.longitud = longitud
@@ -146,7 +147,10 @@ class CofreMaldito(Cofre):
 # 4. ____ ← el director que usa a todos
 # ============================================================
 class JuegoCazador:
+
     """Dirige la partida: pide datos, crea contraseñas, entrega cofres y lleva el puntaje."""
+
+    VIDAS_INICIALES = 3
 
     NIVELES = [
         {"nombre": "Novato", "fallo": 0.05, "extra": 0, "multiplicador": 1, "pesos": [70, 25, 5]},
@@ -161,6 +165,7 @@ class JuegoCazador:
     def __init__(self):
          self.puntaje = 0          # arranca sin puntos
          self.nivel = 0            # posición 0 de NIVELES = Novato
+         self.vidas = self.VIDAS_INICIALES  # arranca con 3 vidas
          self.racha = 0            # no lleva válidas seguidas
          self.longitud_base = 8    # el mínimo, hasta que el jugador escoja
          self.apuesta = 0          # no ha apostado nada
@@ -209,6 +214,7 @@ class JuegoCazador:
         print("Tú eliges la longitud, apuestas cuántos niveles vas a pasar")
         print("y decides después de cada ronda si sigues jugando.")
         print("=" * 60)
+        print("💔 Tienes 3 vidas: cada contraseña inválida te quita una. Si llegas a 0, pierdes.")
 
     def pedir_apuesta(self):
         """Pide cuántos niveles cree el jugador que va a pasar (0 a 4)."""
@@ -246,7 +252,8 @@ class JuegoCazador:
             print(f"✘ Inválida: {error}")
             cofre = CofreMaldito()
             puntos = cofre.abrir()
-            self.racha = 0                                # la racha se reinicia
+            self.racha = 0 
+            self.vidas -= 1
         else:
             print("✔ Válida")
             cofre = random.choices([CofreComun(), CofreRaro(), CofreLegendario()],
@@ -255,7 +262,8 @@ class JuegoCazador:
             self.racha += 1
 
         self.puntaje += puntos
-        print(f"🎁 Cofre {cofre.NOMBRE}: {puntos:+} puntos | Puntaje total: {self.puntaje}")
+        print(f"🎁 Cofre {cofre.NOMBRE}: {puntos:+} puntos | Puntaje: {self.puntaje} "
+              f"| Racha: {self.racha}/2 | Vidas: {'❤' * self.vidas}")
 
     def actualizar_nivel(self):
         """Sube de nivel con 2 válidas seguidas. Devuelve True si el jugador ganó."""
@@ -266,6 +274,16 @@ class JuegoCazador:
             self.racha = 0
             print(f"⬆ ¡Subiste a {self.NIVELES[self.nivel]['nombre']}!")
         return False
+
+    def preguntar_continuar(self):
+        """Pregunta si el jugador quiere otra ronda. Devuelve True o False."""
+        while True:
+            respuesta = input("\n¿Sigues jugando? (s/n): ").strip().lower()
+            if respuesta in ("s", "si", "sí"):
+                return True
+            if respuesta in ("n", "no"):
+                return False
+            print("⚠ Responde con 's' para seguir o 'n' para salir.")
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
@@ -274,8 +292,10 @@ if __name__ == "__main__":
     juego.mostrar_bienvenida()
     juego.pedir_longitud()
     juego.pedir_apuesta()
-    for _ in range(12):
+    for _ in range(30):  # máximo 30 rondas para evitar bucles infinitos
         juego.jugar_ronda()
         if juego.actualizar_nivel():
             print("🏆 ¡GANASTE!")
+            break
+        if not juego.preguntar_continuar():
             break
