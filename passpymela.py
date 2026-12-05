@@ -284,18 +284,32 @@ class JuegoCazador:
             if respuesta in ("n", "no"):
                 return False
             print("⚠ Responde con 's' para seguir o 'n' para salir.")
+
+    def jugar(self):
+        """Dirige la partida completa hasta que el jugador gana, pierde o decide salir."""
+        self.mostrar_bienvenida()
+        self.pedir_longitud()
+        self.pedir_apuesta()
+
+        while True:
+            self.jugar_ronda()
+            if self.actualizar_nivel():
+                motivo = "gano"
+                break
+            if self.vidas == 0:
+                motivo = "perdio"
+                break
+            if not self.preguntar_continuar():                  # ¿sigue jugando?
+                motivo = "salio"
+                break
+
+        self.mostrar_resumen(motivo)
+
+    def mostrar_resumen(self, motivo):
+        """Temporal: luego mostrará el resumen completo."""
+        print(f"\nFin del juego. Motivo: {motivo} | Puntaje: {self.puntaje}")
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
-    juego = JuegoCazador()
-    juego.mostrar_bienvenida()
-    juego.pedir_longitud()
-    juego.pedir_apuesta()
-    for _ in range(30):  # máximo 30 rondas para evitar bucles infinitos
-        juego.jugar_ronda()
-        if juego.actualizar_nivel():
-            print("🏆 ¡GANASTE!")
-            break
-        if not juego.preguntar_continuar():
-            break
+    JuegoCazador().jugar()
