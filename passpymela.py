@@ -4,7 +4,9 @@ passpymela.py - Cazador de Contraseñas
 Curso: Programación (213023) - Fase 5
 Autor: Carlos Andrés Díaz Vargas - Grupo 544
 
-Descripción: ____
+Descripción: Implementación del juego de cazador de contraseñas
+el Juego cuenta con diferentes tipos de cofres, y diferentes niveles con dificultad
+suma puntos con cada nivel que sube y el cofre que abre.
 """
 import random
 import string
@@ -52,32 +54,33 @@ class Contrasena:
         self.valor = ""
         self.es_valida = False
 
+
     def generar(self):
         """Crea una contraseña aleatoria sin repetidos y con las 4 categorías."""
-    # Paso 1: uno de cada categoría
+        # Paso 1: uno de cada categoría
         escogidos = [random.choice(self.MAYUSCULAS), random.choice(self.MINUSCULAS),
                     random.choice(self.DIGITOS), random.choice(self.ESPECIALES)]
 
-    # Paso 2: bolsa = todos los caracteres menos los escogidos (diferencia de conjuntos)
+        # Paso 2: bolsa = todos los caracteres menos los escogidos (diferencia de conjuntos)
         todos = self.MAYUSCULAS + self.MINUSCULAS + self.DIGITOS + self.ESPECIALES
         bolsa = set(todos) - set(escogidos)
 
-    # Paso 3: completar sin repetir
+        # Paso 3: completar sin repetir
         resto = random.sample(sorted(bolsa), self.longitud - 4)
 
-    # Paso 4: revolver
+        # Paso 4: revolver
         caracteres = escogidos + resto
         random.shuffle(caracteres)
 
-    # Paso 5: guardar como texto
+        # Paso 5: guardar como texto
         self.valor = "".join(caracteres)
 
         # Paso 6: con probabilidad prob_fallo, dañar la contraseña a propósito
         if random.random() < self.prob_fallo:
-        # copiar el primer carácter en la última posición → crea un repetido
+            # copiar el primer carácter en la última posición → crea un repetido
             self.valor = self.valor[:-1] + self.valor[0]
         
-
+    # Validación y captura de errores
     def validar(self):
         """Revisa las reglas con conjuntos; si alguna falla, lanza ContrasenaInvalidaError."""
         caracteres = set(self.valor)            # la contraseña como conjunto
@@ -109,6 +112,7 @@ class Cofre(ABC):
     def abrir(self, multiplicador=1):
         """Devuelve los puntos del cofre. Cada tipo lo responde a su manera."""
         pass
+
 class CofreComun(Cofre):
     """Cofre común: +10 puntos, se multiplica según el nivel."""
     NOMBRE = "Común"
@@ -117,15 +121,16 @@ class CofreComun(Cofre):
     def abrir(self, multiplicador=1):
         """Devuelve los puntos multiplicados por el nivel."""
         return self.PUNTOS * multiplicador
+ 
 class CofreRaro(Cofre):
     """Cofre raro: +25 puntos, se multiplica según el nivel."""
     NOMBRE = "Raro"
     PUNTOS = 25
 
-
     def abrir(self, multiplicador=1):
         """Devuelve los puntos multiplicados por el nivel."""
         return self.PUNTOS * multiplicador
+    
 class CofreLegendario(Cofre):
     """Cofre legendario: +50 puntos, se multiplica según el nivel."""
     NOMBRE = "Legendario"
@@ -134,20 +139,20 @@ class CofreLegendario(Cofre):
     def abrir(self, multiplicador=1):
         """Devuelve los puntos multiplicados por el nivel."""
         return self.PUNTOS * multiplicador
+    
 class CofreMaldito(Cofre):
-    """El Cofre Maldito: -20 puntos, Sin importar el nivel."""
+    """El Cofre Maldito: Siempre devuelve -20 puntos, Sin importar el nivel."""
     NOMBRE = "Maldito"
     PUNTOS = -20
 
     def abrir(self, multiplicador=1):
-        """Devuelve los puntos multiplicados por el nivel."""
+        """Siempre devuelve -20, ignora el multiplicador."""
         return self.PUNTOS
-    """Siempre devuelve -20, ignora el multiplicador."""  
+    
 # ============================================================
-# 4. ____ ← el director que usa a todos
+# 4. JuegoCazador ← el director que usa a todos
 # ============================================================
 class JuegoCazador:
-
     """Dirige la partida: pide datos, crea contraseñas, entrega cofres y lleva el puntaje."""
 
     VIDAS_INICIALES = 3
@@ -156,22 +161,18 @@ class JuegoCazador:
 
     NIVELES = [
         {"nombre": "Novato", "fallo": 0.05, "extra": 0, "multiplicador": 1, "pesos": [70, 25, 5]},
-        # Cuasi algo ...
         {"nombre": "Cuasi algo", "fallo": 0.12, "extra": 2, "multiplicador": 2, "pesos": [50, 35, 15]},
-        # No la vas a saber ...
         {"nombre": "No la vas a saber", "fallo": 0.35, "extra": 4, "multiplicador": 3, "pesos": [30, 45, 25]},
-        # Legendario ...
         {"nombre": "Legendario", "fallo": 0.70, "extra": 7, "multiplicador": 4, "pesos": [15, 35, 50]}
     ]
         
     def __init__(self):
-         self.puntaje = 0          # arranca sin puntos
-         self.nivel = 0            # posición 0 de NIVELES = Novato
-         self.vidas = self.VIDAS_INICIALES  # arranca con 3 vidas
-         self.racha = 0            # no lleva válidas seguidas
-         self.longitud_base = 8    # el mínimo, hasta que el jugador escoja
-         self.apuesta = 0          # no ha apostado nada
-
+        self.puntaje = 0          # arranca sin puntos
+        self.nivel = 0            # posición 0 de NIVELES = Novato
+        self.vidas = self.VIDAS_INICIALES  # arranca con 3 vidas
+        self.racha = 0            # no lleva válidas seguidas
+        self.longitud_base = 8    # el mínimo, hasta que el jugador escoja
+        self.apuesta = 0          # no ha apostado nada
 
     def pedir_longitud(self):
         """Pide la longitud base al jugador y la valida; repite hasta que sea correcta."""
@@ -216,8 +217,10 @@ class JuegoCazador:
         print()
         print("Tú eliges la longitud, apuestas cuántos niveles vas a pasar")
         print("y decides después de cada ronda si sigues jugando.")
-        print("=" * 60)
         print("💔 Tienes 3 vidas: cada contraseña inválida te quita una. Si llegas a 0, pierdes.")
+        print("Si cumples ganas +50 por nivel apostado; si no, -20 por cada nivel que te faltó.")
+        print("=" * 60)
+
 
     def pedir_apuesta(self):
         """Pide cuántos niveles cree el jugador que va a pasar (0 a 4)."""
@@ -237,8 +240,9 @@ class JuegoCazador:
                 print(f"⚠ {error}. Intenta de nuevo.")
             else:
                 self.apuesta = apuesta
-                print(f"✔ Apuesta: {self.apuesta} niveles")
+                print(f"✔ Apuesta: {self.apuesta} nivel(es)")
                 break
+
     def jugar_ronda(self):
         """Juega una ronda: genera y valida una contraseña y abre el cofre que corresponde."""
         nivel = self.NIVELES[self.nivel]                      # el diccionario del nivel actual
@@ -338,8 +342,11 @@ class JuegoCazador:
             bono = -faltaron * self.CASTIGO_POR_NIVEL
             print(f"🎯 Apostaste {self.apuesta} y superaste {niveles_superados}: te faltaron {faltaron}. Castigo {bono}")
         self.puntaje += bono
+        print(f"Puntaje final: {self.puntaje}")
+        print("=" * 60)
+
 # ============================================================
-# 5. ____ ← lo que arranca todo
+# 5. Inicio Del Programa ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
     JuegoCazador().jugar()
