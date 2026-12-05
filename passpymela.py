@@ -151,11 +151,11 @@ class JuegoCazador:
     NIVELES = [
         {"nombre": "Novato", "fallo": 0.05, "extra": 0, "multiplicador": 1, "pesos": [70, 25, 5]},
         # Cuasi algo ...
-        {"nombre": "Cuasi algo", "fallo": 0.12, "extra": 2, "muliplicador": 2, "pesos": [50, 35, 15]},
+        {"nombre": "Cuasi algo", "fallo": 0.12, "extra": 2, "multiplicador": 2, "pesos": [50, 35, 15]},
         # No la vas a saber ...
-        {"nombre": "No la vas a saber", "fallo": 0.35, "extra": 4, "muliplicador": 3, "pesos": [30, 45, 25]},
+        {"nombre": "No la vas a saber", "fallo": 0.35, "extra": 4, "multiplicador": 3, "pesos": [30, 45, 25]},
         # Legendario ...
-        {"nombre": "Legendario", "fallo": 0.70, "extra": 7, "muliplicador": 4, "pesos": [15, 35, 50]}
+        {"nombre": "Legendario", "fallo": 0.70, "extra": 7, "multiplicador": 4, "pesos": [15, 35, 50]}
     ]
         
     def __init__(self):
@@ -256,14 +256,26 @@ class JuegoCazador:
 
         self.puntaje += puntos
         print(f"🎁 Cofre {cofre.NOMBRE}: {puntos:+} puntos | Puntaje total: {self.puntaje}")
+
+    def actualizar_nivel(self):
+        """Sube de nivel con 2 válidas seguidas. Devuelve True si el jugador ganó."""
+        if self.racha == 2:
+            if self.nivel == len(self.NIVELES) - 1:      # ¿está en el último nivel?
+                return True                               # ¡ganó!
+            self.nivel += 1
+            self.racha = 0
+            print(f"⬆ ¡Subiste a {self.NIVELES[self.nivel]['nombre']}!")
+        return False
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
     juego = JuegoCazador()
-    juego.mostrar_bienvenida()   # ← primero
-    juego.pedir_longitud()       # ← después
-    juego.pedir_apuesta() 
-
-    for _ in range(5):
-        juego.jugar_ronda()        # ← después
+    juego.mostrar_bienvenida()
+    juego.pedir_longitud()
+    juego.pedir_apuesta()
+    for _ in range(12):
+        juego.jugar_ronda()
+        if juego.actualizar_nivel():
+            print("🏆 ¡GANASTE!")
+            break
