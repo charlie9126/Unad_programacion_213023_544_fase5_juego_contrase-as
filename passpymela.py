@@ -151,6 +151,8 @@ class JuegoCazador:
     """Dirige la partida: pide datos, crea contraseñas, entrega cofres y lleva el puntaje."""
 
     VIDAS_INICIALES = 3
+    BONO_POR_NIVEL = 50
+    CASTIGO_POR_NIVEL = 20
 
     NIVELES = [
         {"nombre": "Novato", "fallo": 0.05, "extra": 0, "multiplicador": 1, "pesos": [70, 25, 5]},
@@ -169,6 +171,7 @@ class JuegoCazador:
          self.racha = 0            # no lleva válidas seguidas
          self.longitud_base = 8    # el mínimo, hasta que el jugador escoja
          self.apuesta = 0          # no ha apostado nada
+
 
     def pedir_longitud(self):
         """Pide la longitud base al jugador y la valida; repite hasta que sea correcta."""
@@ -326,9 +329,15 @@ class JuegoCazador:
 
         print(f"Nivel alcanzado: {self.NIVELES[self.nivel]['nombre']}")
         print(f"Niveles superados: {niveles_superados} de {len(self.NIVELES)}")
-        # 🍅 2: aquí va el bono de la apuesta
-        print(f"Puntaje final: {self.puntaje}")
-        print("=" * 60)
+        # Bono de la apuesta: +50 por nivel apostado si cumplió, -20 por cada nivel que faltó
+        if niveles_superados >= self.apuesta:
+            bono = self.apuesta * self.BONO_POR_NIVEL
+            print(f"🎯 Apostaste {self.apuesta} y superaste {niveles_superados}: ¡cumpliste! Bono +{bono}")
+        else:
+            faltaron = self.apuesta - niveles_superados
+            bono = -faltaron * self.CASTIGO_POR_NIVEL
+            print(f"🎯 Apostaste {self.apuesta} y superaste {niveles_superados}: te faltaron {faltaron}. Castigo {bono}")
+        self.puntaje += bono
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
