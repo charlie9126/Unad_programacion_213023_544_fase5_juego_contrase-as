@@ -306,8 +306,29 @@ class JuegoCazador:
         self.mostrar_resumen(motivo)
 
     def mostrar_resumen(self, motivo):
-        """Temporal: luego mostrará el resumen completo."""
-        print(f"\nFin del juego. Motivo: {motivo} | Puntaje: {self.puntaje}")
+        """Muestra cómo terminó la partida, el nivel alcanzado y el puntaje final."""
+        print("\n" + "=" * 60)
+        print("                  🏁 FIN DEL JUEGO 🏁")
+        print("=" * 60)
+
+        if motivo == "gano":
+            print("🏆 ¡Ganaste! Lograste 2 válidas seguidas en Legendario.")
+            premio = CofreLegendario().abrir(self.NIVELES[-1]["multiplicador"])
+            self.puntaje += premio
+            print(f"🎁 Cofre Legendario final: +{premio} puntos")
+            niveles_superados = len(self.NIVELES)
+        elif motivo == "perdio":
+            print("💔 Perdiste: te quedaste sin vidas.")
+            niveles_superados = self.nivel
+        else:
+            print("👋 Decidiste salir del juego.")
+            niveles_superados = self.nivel
+
+        print(f"Nivel alcanzado: {self.NIVELES[self.nivel]['nombre']}")
+        print(f"Niveles superados: {niveles_superados} de {len(self.NIVELES)}")
+        # 🍅 2: aquí va el bono de la apuesta
+        print(f"Puntaje final: {self.puntaje}")
+        print("=" * 60)
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
