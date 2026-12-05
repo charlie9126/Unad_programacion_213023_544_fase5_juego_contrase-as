@@ -209,6 +209,28 @@ class JuegoCazador:
         print("Tú eliges la longitud, apuestas cuántos niveles vas a pasar")
         print("y decides después de cada ronda si sigues jugando.")
         print("=" * 60)
+
+    def pedir_apuesta(self):
+        """Pide cuántos niveles cree el jugador que va a pasar (0 a 4)."""
+        while True:
+            texto = input("¿Cuántos niveles crees que vas a pasar? (0 a 4, Enter = 0): ").strip()
+            try:
+                if texto == "":
+                    apuesta = 0
+                else:
+                    try:
+                        apuesta = int(texto)
+                    except ValueError:
+                        raise DatoNoNumericoError("Debes escribir un número entero") from None
+                if apuesta < 0 or apuesta > 4:
+                    raise ApuestaInvalidaError("La apuesta debe estar entre 0 y 4")
+            except CazadorError as error:
+                print(f"⚠ {error}. Intenta de nuevo.")
+            else:
+                self.apuesta = apuesta
+                print(f"✔ Apuesta: {self.apuesta} niveles")
+                break
+
 # ============================================================
 # 5. ____ ← lo que arranca todo
 # ============================================================
@@ -216,3 +238,4 @@ if __name__ == "__main__":
     juego = JuegoCazador()
     juego.mostrar_bienvenida()   # ← primero
     juego.pedir_longitud()       # ← después
+    juego.pedir_apuesta()         # ← después
