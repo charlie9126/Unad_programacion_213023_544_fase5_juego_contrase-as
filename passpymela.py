@@ -189,14 +189,5 @@ class JuegoCazador:
 # 5. ____ ← lo que arranca todo
 # ============================================================
 if __name__ == "__main__":
-    cofres = [CofreComun(), CofreRaro(), CofreLegendario(), CofreMaldito()]
-    for cofre in cofres:
-        print(cofre.NOMBRE, "| abrir():", cofre.abrir(), "| abrir(3):", cofre.abrir(3))
-        
     juego = JuegoCazador()
     juego.pedir_longitud()
-    
-    try:
-        Cofre()
-    except TypeError as e:
-        print("No se puede crear un cofre sin tipo:", e)
